@@ -91,24 +91,16 @@ foreach ($danh_sach_danh_muc as $dm) {
 
     <?php if ($tu_khoa == ''): ?>
 
-        <!-- ========== KHỐI 1: DANH MỤC MÓN ĂN ========== -->
+        <!-- ========== KHỐI 1: DANH MỤC MÓN ĂN (hàng nút nhỏ) ========== -->
         <h4 class="fw-bold mb-3">Danh mục món ăn</h4>
-        <div class="row row-cols-2 row-cols-md-3 row-cols-lg-4 g-3 mb-5">
-            <?php $idx = 0; foreach ($danh_sach_danh_muc as $dm):
-                $idx++;
+        <div class="dm-chip-hang mb-4">
+            <?php foreach ($danh_sach_danh_muc as $dm):
                 $icon = $icon_danh_muc[$dm['ten_danh_muc']] ?? '🍽️';
-                $mau = ['var(--primary)','var(--secondary)','var(--accent)'][$idx % 3];
             ?>
-            <div class="col">
-                <a href="danh_muc.php?id=<?php echo $dm['id']; ?>" class="text-decoration-none">
-                    <div class="card h-100 shadow-sm border-0 text-center">
-                        <div class="card-body py-4">
-                            <div class="fs-1 mb-2"><?php echo $icon; ?></div>
-                            <h6 class="fw-bold mb-0" style="color:<?php echo $mau; ?>;"><?php echo $dm['ten_danh_muc']; ?></h6>
-                        </div>
-                    </div>
-                </a>
-            </div>
+            <a href="danh_muc.php?id=<?php echo $dm['id']; ?>" class="dm-chip">
+                <span class="dm-chip-icon"><?php echo $icon; ?></span>
+                <span class="dm-chip-ten"><?php echo $dm['ten_danh_muc']; ?></span>
+            </a>
             <?php endforeach; ?>
         </div>
 

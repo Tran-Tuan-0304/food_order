@@ -156,3 +156,147 @@ h1, h2, h3, h4, h5, h6, .navbar-brand, .card-title {
 .card {
     border-radius: 14px !important;
 }
+/* ============================================
+   SIDEBAR ADMIN (màn hình lớn) + NGĂN KÉO MENU
+   ============================================ */
+/* --sb-w là độ rộng sidebar hiện tại; đổi 1 biến này thì mọi thứ tự co theo */
+body.co-sidebar-admin { --sb-w: 240px; padding-left: var(--sb-w); transition: padding-left .2s ease; }
+body.co-sidebar-admin.sidebar-thu-gon { --sb-w: 72px; }
+
+/* Thanh menu trên cùng vẫn phủ hết chiều ngang (kéo ngược sang trái đúng bằng phần padding của body) */
+body.co-sidebar-admin > .navbar { margin-left: calc(var(--sb-w) * -1); padding-left: var(--sb-w); }
+
+.sidebar-admin {
+    position: fixed; top: 56px; left: 0; bottom: 0;
+    width: var(--sb-w);
+    background: #fff; border-right: 1px solid #f0e6dc;
+    padding: 14px 10px; overflow-y: auto; overflow-x: hidden;
+    z-index: 1000; transition: width .2s ease;
+}
+.sidebar-admin .muc-menu {
+    display: flex; align-items: center; gap: 12px;
+    padding: 11px 14px; margin-bottom: 4px;
+    border-radius: 10px; color: var(--dark);
+    text-decoration: none; font-weight: 600; white-space: nowrap;
+    position: relative;
+}
+.sidebar-admin .muc-menu:hover { background: var(--primary-light); }
+.sidebar-admin .muc-menu.dang-chon { background: var(--primary); color: #fff; }
+.sidebar-admin .icon-menu { font-size: 20px; width: 26px; text-align: center; flex-shrink: 0; }
+.sidebar-admin .badge-menu {
+    margin-left: auto; background: var(--accent); color: var(--dark);
+    border-radius: 999px; font-size: 12px; padding: 2px 8px;
+}
+
+/* Trạng thái thu gọn: chỉ còn icon */
+body.sidebar-thu-gon .sidebar-admin .nhan-menu { display: none; }
+body.sidebar-thu-gon .sidebar-admin .muc-menu { justify-content: center; padding: 11px 0; }
+body.sidebar-thu-gon .sidebar-admin .badge-menu { position: absolute; top: 2px; right: 4px; margin: 0; padding: 1px 6px; }
+
+/* Màn hình nhỏ: ẩn sidebar, dùng ngăn kéo ☰ thay thế */
+@media (max-width: 991.98px) {
+    body.co-sidebar-admin,
+    body.co-sidebar-admin.sidebar-thu-gon { --sb-w: 0px; padding-left: 0; }
+    .sidebar-admin { display: none; }
+}
+
+/* Mục đang chọn trong ngăn kéo dùng màu thương hiệu */
+.list-group-item.active { background: var(--primary); border-color: var(--primary); }
+/* ============================================
+   NÚT ☰ MENU NỔI BẬT
+   ============================================ */
+.nut-menu {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #fff; color: var(--primary);
+    border: 0; border-radius: 12px;
+    padding: 7px 14px; margin-right: 10px;
+    font-size: 20px; font-weight: 800; line-height: 1;
+    box-shadow: 0 3px 10px rgba(0,0,0,.22);
+    cursor: pointer;
+    transition: transform .15s ease, background .15s ease;
+}
+.nut-menu .chu-menu { font-size: 15px; font-weight: 700; }
+.nut-menu:hover { background: var(--accent); color: var(--dark); transform: scale(1.06); }
+
+/* ============================================
+   DẢI MENU BÊN TRÁI CHO KHÁCH (màn hình lớn)
+   --rail-w = độ rộng dải hiện tại, đổi 1 biến thì mọi thứ co theo
+   ============================================ */
+body.co-rail { --rail-w: 72px; padding-left: var(--rail-w); transition: padding-left .2s ease; }
+body.co-rail.rail-mo { --rail-w: 230px; }
+body.co-rail > .navbar { margin-left: calc(var(--rail-w) * -1); padding-left: var(--rail-w); }
+
+.rail-khach {
+    position: fixed; top: 56px; left: 0; bottom: 0;
+    width: var(--rail-w);
+    background: #fff; border-right: 1px solid #f0e6dc;
+    padding: 12px 10px; overflow-y: auto; overflow-x: hidden;
+    z-index: 1000; transition: width .2s ease;
+}
+/* Rê chuột vào: dải bung ra đè lên nội dung, không đẩy nội dung */
+body.co-rail:not(.rail-mo) .rail-khach:hover { width: 230px; box-shadow: 6px 0 18px rgba(0,0,0,.08); }
+
+.rail-khach .muc-rail {
+    display: flex; align-items: center; gap: 12px;
+    padding: 9px 14px; margin-bottom: 3px;
+    border-radius: 10px; color: var(--dark);
+    text-decoration: none; font-weight: 600; white-space: nowrap;
+    position: relative;
+}
+.rail-khach .muc-rail:hover { background: var(--primary-light); }
+.rail-khach .muc-rail.dang-chon { background: var(--primary); color: #fff; }
+.rail-khach .icon-rail { font-size: 20px; width: 26px; text-align: center; flex-shrink: 0; }
+.rail-khach .rail-tieu-de {
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    padding: 10px 14px 4px; letter-spacing: .5px; white-space: nowrap;
+}
+.rail-khach .badge-rail {
+    margin-left: auto; background: var(--accent); color: var(--dark);
+    border-radius: 999px; font-size: 12px; padding: 2px 8px;
+}
+
+/* Trạng thái thu gọn (chưa rê chuột, chưa ghim): chỉ còn icon */
+body.co-rail:not(.rail-mo) .rail-khach:not(:hover) .nhan-rail,
+body.co-rail:not(.rail-mo) .rail-khach:not(:hover) .rail-tieu-de { display: none; }
+body.co-rail:not(.rail-mo) .rail-khach:not(:hover) .muc-rail { justify-content: center; padding: 9px 0; }
+body.co-rail:not(.rail-mo) .rail-khach:not(:hover) .badge-rail {
+    position: absolute; top: 2px; right: 6px; margin: 0; padding: 1px 6px;
+}
+
+/* Màn hình nhỏ: ẩn dải, dùng ngăn kéo ☰ thay thế */
+@media (max-width: 991.98px) {
+    body.co-rail,
+    body.co-rail.rail-mo { --rail-w: 0px; padding-left: 0; }
+    .rail-khach { display: none; }
+}
+/* ============================================
+   HÀNG DANH MỤC - NÚT NHỎ (icon + tên)
+   ============================================ */
+.dm-chip-hang {
+    display: flex;
+    flex-wrap: nowrap;          /* luôn 1 hàng */
+    gap: 12px;                  /* khoảng cách giữa các nút */
+    overflow-x: auto;           /* màn hình hẹp thì cuộn ngang */
+    padding: 4px 2px 10px;
+    scrollbar-width: thin;
+}
+.dm-chip {
+    display: inline-flex; align-items: center; gap: 8px;
+    flex-shrink: 0;             /* không bị bóp méo khi hàng chật */
+    padding: 8px 16px;
+    background: #fff;
+    border: 1.5px solid #f0e6dc;
+    border-radius: 999px;
+    color: var(--dark);
+    font-size: 14px; font-weight: 600;
+    text-decoration: none; white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    transition: transform .15s ease, border-color .15s ease, background .15s ease;
+}
+.dm-chip:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    transform: translateY(-2px);
+}
+.dm-chip-icon { font-size: 20px; line-height: 1; }
