@@ -49,6 +49,7 @@ h1, h2, h3, h4, h5, h6, .navbar-brand, .card-title {
    BANNER (tạm thời - sẽ nâng cấp Bootstrap Carousel ở Bước 3)
    ============================================ */
 .banner {
+    width: 100%;
     position: relative;
     max-width: 1000px;
     margin: 20px auto 0;
@@ -300,3 +301,20 @@ body.co-rail:not(.rail-mo) .rail-khach:not(:hover) .badge-rail {
     transform: translateY(-2px);
 }
 .dm-chip-icon { font-size: 20px; line-height: 1; }
+/* ============================================
+   NÚT GIỎ HÀNG TRÊN THANH ĐỎ
+   ============================================ */
+.nut-gio-menu {
+    color: #fff; background: transparent;
+    border: 1.5px solid rgba(255,255,255,.9);
+    font-weight: 700;
+}
+.nut-gio-menu:hover { background: #fff; color: var(--primary); }
+
+/* ============================================
+   CHÂN TRANG LUÔN NẰM SÁT ĐÁY MÀN HÌNH
+   ============================================ */
+body { min-height: 100vh; display: flex; flex-direction: column; }
+/* .mt-5 của Bootstrap có !important nên cần selector cụ thể hơn để thắng */
+body > footer,
+body > footer.mt-5 { margin-top: auto !important; }

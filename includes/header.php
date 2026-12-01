@@ -97,15 +97,15 @@ if (localStorage.getItem('railMo') === '1') document.body.classList.add('rail-mo
       </form>
 
       <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
-        <li class="nav-item">
-          <a class="nav-link" href="/food_order/cart.php">
-            Giỏ hàng
-            <span id="badge-gio-hang" class="badge rounded-pill"
-                  style="background:#fff;color:var(--primary); <?php echo $so_luong_gio>0?'':'display:none;'; ?>">
-                <?php echo $so_luong_gio; ?>
-            </span>
-          </a>
-        </li>
+                <li class="nav-item">
+                  <a class="btn btn-sm nut-gio-menu" href="/food_order/cart.php">
+                    🛒 Giỏ hàng
+                    <span id="badge-gio-hang" class="badge rounded-pill"
+                          style="background:var(--accent);color:var(--dark); <?php echo $so_luong_gio>0?'':'display:none;'; ?>">
+                        <?php echo $so_luong_gio; ?>
+                    </span>
+                  </a>
+                </li>
         <?php if (isset($_SESSION['dang_nhap'])): ?>
           <li class="nav-item">
             <a class="btn btn-light btn-sm fw-bold ms-lg-2" href="<?php echo $link_tai_khoan; ?>">
@@ -213,10 +213,6 @@ if (localStorage.getItem('railMo') === '1') document.body.classList.add('rail-mo
   <?php endforeach; ?>
 
   <hr class="my-2">
-  <a href="/food_order/cart.php" title="Giỏ hàng" class="muc-rail <?php echo $trang_hien_tai == 'cart.php' ? 'dang-chon' : ''; ?>">
-    <span class="icon-rail">🛒</span><span class="nhan-rail">Giỏ hàng</span>
-    <span id="badge-gio-hang-rail" class="badge-rail" style="<?php echo $so_luong_gio>0?'':'display:none;'; ?>"><?php echo $so_luong_gio; ?></span>
-  </a>
   <?php if (isset($_SESSION['dang_nhap'])): ?>
     <?php if (!$la_admin): ?>
     <a href="/food_order/donhang/don_hang_cua_toi.php" title="Đơn hàng của tôi"
@@ -228,13 +224,6 @@ if (localStorage.getItem('railMo') === '1') document.body.classList.add('rail-mo
        class="muc-rail <?php echo $trang_hien_tai == 'tai_khoan.php' ? 'dang-chon' : ''; ?>">
       <span class="icon-rail">👤</span><span class="nhan-rail"><?php echo $la_admin ? 'Trang quản trị' : 'Tài khoản của tôi'; ?></span>
     </a>
-  <?php else: ?>
-    <a href="/food_order/auth/dang_nhap.php" title="Đăng nhập" class="muc-rail">
-      <span class="icon-rail">🔑</span><span class="nhan-rail">Đăng nhập</span>
-    </a>
-    <a href="/food_order/auth/dang_ky.php" title="Đăng ký" class="muc-rail">
-      <span class="icon-rail">📝</span><span class="nhan-rail">Đăng ký</span>
-    </a>
   <?php endif; ?>
   <a href="/food_order/contact.php" title="Liên hệ" class="muc-rail <?php echo $trang_hien_tai == 'contact.php' ? 'dang-chon' : ''; ?>">
     <span class="icon-rail">📞</span><span class="nhan-rail">Liên hệ</span>
@@ -245,7 +234,6 @@ if (localStorage.getItem('railMo') === '1') document.body.classList.add('rail-mo
     </a>
   <?php endif; ?>
 </aside>
-
 <a href="/food_order/cart.php" class="gio-hang-noi" title="Xem giỏ hàng">
     🛒
     <span id="badge-gio-hang-noi" class="badge-noi" style="<?php echo $so_luong_gio>0?'':'display:none;'; ?>">
