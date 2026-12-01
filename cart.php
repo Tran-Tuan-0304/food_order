@@ -1,13 +1,31 @@
 <?php
-include 'includes/header.php';
-include 'config/ham_dung_chung.php';
-$tong_tien = 0;
+session_start();
+require_once __DIR__ . '/config/ketnoi.php';
+require_once __DIR__ . '/donhang/gio_hang_chung.php';
+$gio = kiemTraGio($conn);
+$thong_bao = array_merge($_SESSION['thong_bao_gio'] ?? [], $gio['thong_bao']);
+unset($_SESSION['thong_bao_gio']);
+$tong_tien = $gio['tam_tinh'];
+$phi_ship = $gio['phi_ship'];
+$tien_giam = $gio['tien_giam'];
+$tong_thanh_toan = $gio['thanh_toan'];
+include __DIR__ . '/includes/header.php';
 ?>
+
 
 <div class="container my-4">
     <h2 class="fw-bold mb-4">🛒 Giỏ hàng của bạn</h2>
 
-    <?php if (empty($_SESSION['gio_hang'])): ?>
+    <?php if ($thong_bao): ?>
+        <div class="alert alert-info" role="status">
+            <ul class="mb-0">
+                <?php foreach ($thong_bao as $noi_dung): ?>
+                    <li><?= htmlspecialchars($noi_dung, ENT_QUOTES, 'UTF-8') ?></li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+    <?php endif; ?>
+    <?php if (!$gio['mon']): ?>
         <p class="text-muted">Giỏ hàng đang trống.</p>
         <a href="index.php" class="btn btn-brand">Tiếp tục mua sắm</a>
     <?php else: ?>
@@ -17,14 +35,13 @@ $tong_tien = 0;
                 <tr><th></th><th>Tên món</th><th>Đơn giá</th><th>Số lượng</th><th>Thành tiền</th><th></th></tr>
             </thead>
             <tbody>
-            <?php foreach ($_SESSION['gio_hang'] as $id => $mon):
+            <?php foreach ($gio['mon'] as $id => $mon):
                 $thanh_tien = $mon['gia'] * $mon['so_luong'];
-                $tong_tien += $thanh_tien;
                 $anhSp = !empty($mon['hinh_anh']) ? $mon['hinh_anh'] : 'no-image.jpg';
             ?>
             <tr>
-                <td><img src="assets/img/<?php echo $anhSp; ?>" style="width:55px;height:55px;object-fit:cover;border-radius:8px;"></td>
-                <td><?php echo $mon['ten_mon']; ?></td>
+                <td><img src="assets/img/<?php echo htmlspecialchars($anhSp, ENT_QUOTES, 'UTF-8'); ?>" style="width:55px;height:55px;object-fit:cover;border-radius:8px;"></td>
+                <td><?php echo htmlspecialchars($mon['ten_mon'], ENT_QUOTES, 'UTF-8'); ?></td>
                 <td><?php echo number_format($mon['gia']); ?>đ</td>
                 <td>
                     <div class="btn-group btn-group-sm" role="group">
@@ -40,12 +57,6 @@ $tong_tien = 0;
             </tbody>
         </table>
         </div>
-
-        <?php
-        $phi_ship = tinhPhiShip($tong_tien);
-        $tien_giam = $_SESSION['voucher']['tien_giam'] ?? 0;
-        $tong_thanh_toan = $tong_tien + $phi_ship - $tien_giam;
-        ?>
 
         <div class="row justify-content-end">
             <div class="col-md-5">

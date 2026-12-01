@@ -1,13 +1,18 @@
 <?php
-include '../includes/header.php';
-include '../config/ketnoi.php';
+session_start();
+require_once __DIR__ . '/../config/ketnoi.php';
+require_once __DIR__ . '/gio_hang_chung.php';
 
 if (!isset($_SESSION['dang_nhap'])) {
     header("Location: ../auth/dang_nhap.php");
     exit;
 }
 
-$id = $_GET['id'];
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if (!$id) {
+    header('Location: don_hang_cua_toi.php');
+    exit;
+}
 
 $stmt = $conn->prepare("SELECT * FROM don_hang WHERE id = ? AND id_nguoi_dung = ?");
 $stmt->bind_param("ii", $id, $_SESSION['id_nguoi_dung']);
@@ -30,10 +35,16 @@ $stmt2->bind_param("i", $id);
 $stmt2->execute();
 $chi_tiet = $stmt2->get_result();
 
-$stmt3 = $conn->prepare("SELECT * FROM lich_su_don_hang WHERE id_don_hang = ? ORDER BY thoi_gian ASC");
+$stmt3 = $conn->prepare("SELECT * FROM lich_su_don_hang WHERE id_don_hang = ? ORDER BY thoi_gian ASC, id ASC");
 $stmt3->bind_param("i", $id);
 $stmt3->execute();
-$lich_su = $stmt3->get_result();
+$lich_su = $stmt3->get_result()->fetch_all(MYSQLI_ASSOC);
+$moc_trang_thai = [];
+foreach ($lich_su as $dong) $moc_trang_thai[$dong['trang_thai']] = $dong['thoi_gian'];
+$moc_trang_thai['cho_xac_nhan'] ??= $don['ngay_dat'];
+$buoc = ['cho_xac_nhan', 'da_nhan', 'dang_lam', 'dang_giao', 'hoan_thanh'];
+$vi_tri = array_search($don['trang_thai'], $buoc, true);
+include __DIR__ . '/../includes/header.php';
 
 function tenTrangThai2($ma) {
     $ds = ['cho_xac_nhan'=>'Chờ quán xác nhận','da_nhan'=>'Quán đã nhận đơn','dang_lam'=>'Đang chuẩn bị món','dang_giao'=>'Đang giao','hoan_thanh'=>'Hoàn thành','da_huy'=>'Đã hủy'];
@@ -91,36 +102,47 @@ function mauTrangThai2($ma) {
                 </div>
             </div>
 
-            <!-- Tiến độ -->
-            <?php if ($don['trang_thai'] == 'da_huy'): ?>
-                <div class="alert alert-secondary">❌ Đơn hàng này đã bị hủy.</div>
-            <?php else: ?>
             <div class="card shadow-sm border-0">
                 <div class="card-body p-4">
                     <h5 class="fw-bold mb-3">🕒 Tiến độ đơn hàng</h5>
-                    <ul class="list-unstyled mb-0">
-                        <?php if ($lich_su->num_rows == 0): ?>
-                            <!-- Đơn đặt trước khi hệ thống ghi lịch sử chi tiết, chỉ hiện trạng thái hiện tại -->
-                            <li class="d-flex mb-3">
-                                <div class="me-3" style="color:var(--secondary);">●</div>
-                                <div>
-                                    <div class="fw-bold"><?php echo tenTrangThai2($don['trang_thai']); ?></div>
-                                    <div class="small text-muted">Đơn này được đặt trước khi hệ thống lưu lịch sử chi tiết, không có đầy đủ mốc thời gian từng bước.</div>
-                                </div>
+                    <?php if ($don['trang_thai'] === 'da_huy'): ?>
+                        <div class="alert alert-secondary">
+                            Đơn hàng đã bị hủy.
+                            <?php if (isset($moc_trang_thai['da_huy'])): ?>
+                                <?= date('d/m/Y H:i', strtotime($moc_trang_thai['da_huy'])) ?>
+                            <?php endif; ?>
+                        </div>
+                    <?php endif; ?>
+                    <ol class="list-group list-group-numbered list-group-flush">
+                        <?php foreach ($buoc as $i => $ma):
+                            $da_qua = isset($moc_trang_thai[$ma]) || ($vi_tri !== false && $i < $vi_tri);
+                        ?>
+                            <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2">
+                                <span class="me-auto <?= $da_qua || $i === $vi_tri ? 'fw-bold' : 'text-muted' ?>">
+                                    <?= tenTrangThai2($ma) ?>
+                                </span>
+                                <?php if (isset($moc_trang_thai[$ma])): ?>
+                                    <time class="text-muted small"><?= date('d/m/Y H:i', strtotime($moc_trang_thai[$ma])) ?></time>
+                                <?php elseif ($i === $vi_tri): ?>
+                                    <span class="badge bg-primary">Hiện tại</span>
+                                <?php elseif ($da_qua): ?>
+                                    <span class="text-muted small">Chưa có thời gian ghi nhận</span>
+                                <?php endif; ?>
                             </li>
-                        <?php else: while ($ls = $lich_su->fetch_assoc()): ?>
-                        <li class="d-flex mb-3">
-                            <div class="me-3" style="color:var(--secondary);">●</div>
-                            <div>
-                                <div class="fw-bold"><?php echo htmlspecialchars($ls['ghi_chu']); ?></div>
-                                <div class="small text-muted"><?php echo date('d/m/Y H:i', strtotime($ls['thoi_gian'])); ?></div>
-                            </div>
-                        </li>
-                        <?php endwhile; endif; ?>
-                    </ul>
+                        <?php endforeach; ?>
+                    </ol>
+                    <?php if ($lich_su): ?>
+                        <details class="mt-3">
+                            <summary class="fw-bold">Xem lịch sử cập nhật</summary>
+                            <ul class="small text-muted mt-2 mb-0">
+                                <?php foreach ($lich_su as $dong): ?>
+                                    <li><?= date('d/m/Y H:i', strtotime($dong['thoi_gian'])) ?> — <?= htmlspecialchars($dong['ghi_chu'] ?? '', ENT_QUOTES, 'UTF-8') ?></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </details>
+                    <?php endif; ?>
                 </div>
             </div>
-            <?php endif; ?>
         </div>
 
         <div class="col-md-5">
@@ -160,6 +182,11 @@ function mauTrangThai2($ma) {
             </div>
             <?php endif; ?>
 
+            <form method="post" action="dat_lai.php" class="mb-3">
+                <input type="hidden" name="csrf" value="<?= maXacThucDonHang() ?>">
+                <input type="hidden" name="id_don" value="<?= (int) $don['id'] ?>">
+                <button type="submit" class="btn btn-brand w-100">Đặt lại các món còn bán</button>
+            </form>
             <?php if ($don['trang_thai'] == 'cho_xac_nhan'): ?>
                 <a href="huy_don.php?id=<?php echo $don['id']; ?>" class="btn btn-outline-danger w-100" onclick="return confirm('Hủy đơn hàng này?')">Hủy đơn</a>
             <?php else: ?>

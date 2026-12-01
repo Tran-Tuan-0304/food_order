@@ -1,36 +1,44 @@
 <?php
-include '../includes/header.php';
-include '../config/ketnoi.php'; // thêm dòng này để lấy được thông tin khách
-include '../config/ham_dung_chung.php';
-
-if (empty($_SESSION['gio_hang'])) {
-    header("Location: ../index.php");
+session_start();
+if (empty($_SESSION['dang_nhap']) || empty($_SESSION['id_nguoi_dung'])) {
+    header('Location: ../auth/dang_nhap.php?quay_lai=%2Ffood_order%2Fdonhang%2Fdat_hang.php');
     exit;
 }
 
-$tong_tien = 0;
-foreach ($_SESSION['gio_hang'] as $mon) {
-    $tong_tien += $mon['gia'] * $mon['so_luong'];
+require_once __DIR__ . '/../config/ketnoi.php';
+require_once __DIR__ . '/gio_hang_chung.php';
+$gio = kiemTraGio($conn);
+if (!$gio['mon'] || $gio['thong_bao'] || !empty($_SESSION['thong_bao_gio'])) {
+    ghiThongBaoGio($gio['thong_bao']);
+    header('Location: ../cart.php');
+    exit;
 }
-$phi_ship = tinhPhiShip($tong_tien);
-$tien_giam = $_SESSION['voucher']['tien_giam'] ?? 0;
-$tong_thanh_toan = $tong_tien + $phi_ship - $tien_giam;
 
-// Nếu khách đã đăng nhập, lấy sẵn thông tin cũ để điền vào form
-$ho_ten_cu = ""; $sdt_cu = ""; $dia_chi_cu = "";
-if (isset($_SESSION['dang_nhap'])) {
-    $stmt = $conn->prepare("SELECT ho_ten, sdt, dia_chi FROM nguoi_dung WHERE id = ?");
-    $stmt->bind_param("i", $_SESSION['id_nguoi_dung']);
-    $stmt->execute();
-    $tt = $stmt->get_result()->fetch_assoc();
-    $ho_ten_cu = $tt['ho_ten'];
-    $sdt_cu = $tt['sdt'];
-    $dia_chi_cu = $tt['dia_chi'];
-}
+$_SESSION['xac_nhan_dat_hang'] = ['ma' => bin2hex(random_bytes(24)), 'dau_gio' => dauGio($gio)];
+$tong_tien = $gio['tam_tinh'];
+$phi_ship = $gio['phi_ship'];
+$tien_giam = $gio['tien_giam'];
+$tong_thanh_toan = $gio['thanh_toan'];
+
+$stmt = $conn->prepare('SELECT ho_ten, sdt, dia_chi FROM nguoi_dung WHERE id = ?');
+$stmt->bind_param('i', $_SESSION['id_nguoi_dung']);
+$stmt->execute();
+$tt = $stmt->get_result()->fetch_assoc() ?? [];
+$stmt->close();
+$ho_ten_cu = $tt['ho_ten'] ?? '';
+$sdt_cu = $tt['sdt'] ?? '';
+$dia_chi_cu = $tt['dia_chi'] ?? '';
+$loi_dat_hang = $_SESSION['loi_dat_hang'] ?? '';
+unset($_SESSION['loi_dat_hang']);
+include __DIR__ . '/../includes/header.php';
 ?>
+
 
 <div class="container">
     <h2>📝 Thông tin đặt hàng</h2>
+    <?php if ($loi_dat_hang !== ''): ?>
+        <div class="alert alert-warning" role="alert"><?= htmlspecialchars($loi_dat_hang, ENT_QUOTES, 'UTF-8') ?></div>
+    <?php endif; ?>
 
 <p>
     Tạm tính: <?php echo number_format($tong_tien); ?>đ
@@ -41,6 +49,8 @@ if (isset($_SESSION['dang_nhap'])) {
     <br>Tổng tiền cần thanh toán: <strong class="fs-5" style="color:var(--primary);"><?php echo number_format($tong_thanh_toan); ?>đ</strong>
 </p>
     <form action="xu_ly_dat_hang.php" method="POST">
+    <input type="hidden" name="csrf" value="<?= maXacThucDonHang() ?>">
+    <input type="hidden" name="ma_luot_dat" value="<?= $_SESSION['xac_nhan_dat_hang']['ma'] ?>">
     <div class="mb-3">
         <label class="form-label fw-bold">Họ tên</label>
         <input type="text" name="ten_khach" class="form-control" value="<?php echo htmlspecialchars($ho_ten_cu); ?>" required>

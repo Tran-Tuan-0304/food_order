@@ -108,29 +108,39 @@ document.querySelectorAll('.btn-them-gio').forEach(function(nut) {
             soLuong = parseInt(document.getElementById(this.dataset.qtyInput).value) || 1;
         }
 
-        fetch('donhang/ajax_them_gio_hang.php', {
+        nutBamHienTai.disabled = true;
+        fetch('/food_order/donhang/ajax_them_gio_hang.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: 'id=' + idMon + '&so_luong=' + soLuong
         })
         .then(response => response.json())
         .then(data => {
-            if (data.thanh_cong) {
-                const b1 = document.getElementById('badge-gio-hang');
-                if (b1) { b1.textContent = data.so_luong_gio; b1.style.display = 'inline-block'; }
-
-                const b2 = document.getElementById('badge-gio-hang-noi');
-                if (b2) { b2.textContent = data.so_luong_gio; b2.style.display = 'flex'; }
-
-                const b3 = document.getElementById('badge-gio-hang-rail');
-                if (b3) { b3.textContent = data.so_luong_gio; b3.style.display = 'inline-block'; }
-
-                const chuCu = nutBamHienTai.textContent;
-                nutBamHienTai.textContent = 'Đã thêm ✓';
-                setTimeout(function() { nutBamHienTai.textContent = chuCu; }, 1000);
+            if (!data.thanh_cong) {
+                alert(data.loi || 'Chưa thêm được món vào giỏ.');
+                return;
             }
+            const badges = [
+                ['badge-gio-hang', 'inline-block'],
+                ['badge-gio-hang-di-dong', 'inline-block'],
+                ['badge-gio-hang-noi', 'flex']
+            ];
+            badges.forEach(([id, display]) => {
+                const badge = document.getElementById(id);
+                if (badge) {
+                    badge.textContent = data.so_luong_gio;
+                    badge.style.display = display;
+                }
+            });
+
+            if (!nutBamHienTai.dataset.nhanGoc) {
+                nutBamHienTai.dataset.nhanGoc = nutBamHienTai.textContent.trim();
+            }
+            nutBamHienTai.textContent = 'Đã thêm ✓';
+            setTimeout(() => { nutBamHienTai.textContent = nutBamHienTai.dataset.nhanGoc; }, 1000);
         })
-        .catch(error => console.error('Lỗi khi thêm vào giỏ:', error));
+        .catch(() => alert('Không kết nối được. Vui lòng thử thêm món lại.'))
+        .finally(() => { nutBamHienTai.disabled = false; });
     });
 });
 

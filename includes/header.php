@@ -79,7 +79,11 @@ if (localStorage.getItem('railMo') === '1') document.body.classList.add('rail-mo
     <button type="button" id="nut-menu" class="nut-menu <?php echo $la_trang_admin ? 'd-lg-none' : ''; ?>" aria-label="Mở menu">☰<span class="chu-menu d-none d-md-inline">Menu</span></button>
 
     <a class="navbar-brand fw-bold fs-4" href="/food_order/index.php">😋 Ngon Mỗi Ngày</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+    <a class="btn btn-sm nut-gio-menu d-lg-none" href="/food_order/cart.php" aria-label="Giỏ hàng">
+      🛒 <span id="badge-gio-hang-di-dong" class="badge rounded-pill text-bg-warning"
+               style="<?php echo $so_luong_gio > 0 ? '' : 'display:none;'; ?>"><?php echo $so_luong_gio; ?></span>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-label="Tìm món và tài khoản">
       <span class="navbar-toggler-icon"></span>
     </button>
     <div class="collapse navbar-collapse" id="navMenu">
@@ -98,7 +102,7 @@ if (localStorage.getItem('railMo') === '1') document.body.classList.add('rail-mo
 
       <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-2">
                 <li class="nav-item">
-                  <a class="btn btn-sm nut-gio-menu" href="/food_order/cart.php">
+                  <a class="btn btn-sm nut-gio-menu d-none d-lg-inline-block" href="/food_order/cart.php">
                     🛒 Giỏ hàng
                     <span id="badge-gio-hang" class="badge rounded-pill"
                           style="background:var(--accent);color:var(--dark); <?php echo $so_luong_gio>0?'':'display:none;'; ?>">
@@ -109,7 +113,7 @@ if (localStorage.getItem('railMo') === '1') document.body.classList.add('rail-mo
         <?php if (isset($_SESSION['dang_nhap'])): ?>
           <li class="nav-item">
             <a class="btn btn-light btn-sm fw-bold ms-lg-2" href="<?php echo $link_tai_khoan; ?>">
-              👤 Xin chào, <?php echo $_SESSION['ho_ten']; ?>
+              👤 Xin chào, <?php echo htmlspecialchars($_SESSION['ho_ten'], ENT_QUOTES, 'UTF-8'); ?>
             </a>
           </li>
         <?php else: ?>

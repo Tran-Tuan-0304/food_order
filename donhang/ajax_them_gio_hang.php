@@ -1,45 +1,30 @@
 <?php
 session_start();
-include '../config/ketnoi.php';
-
-// Chặn ở phía server - không chỉ dựa vào JS phía trình duyệt (JS có thể bị tắt hoặc lách qua)
-if (!isset($_SESSION['dang_nhap'])) {
-    header('Content-Type: application/json');
-    echo json_encode(['thanh_cong' => false, 'loi' => 'Chưa đăng nhập']);
+header('Content-Type: application/json; charset=UTF-8');
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_SESSION['dang_nhap'])) {
+    echo json_encode(['thanh_cong' => false, 'loi' => 'Vui lòng đăng nhập để thêm món.'], JSON_UNESCAPED_UNICODE);
     exit;
 }
 
-$id_mon = $_POST['id'];
-$so_luong_them = isset($_POST['so_luong']) ? (int)$_POST['so_luong'] : 1;
+require_once __DIR__ . '/../config/ketnoi.php';
+require_once __DIR__ . '/gio_hang_chung.php';
+$id = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$them = filter_input(INPUT_POST, 'so_luong', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if ($them === null) $them = 1;
+$mon = $id && $them ? (docMonGio($conn, [$id])[$id] ?? null) : null;
 
-$stmt = $conn->prepare("SELECT * FROM mon_an WHERE id = ?");
-$stmt->bind_param("i", $id_mon);
-$stmt->execute();
-$mon = $stmt->get_result()->fetch_assoc();
-
-if (!isset($_SESSION['gio_hang'])) {
-    $_SESSION['gio_hang'] = [];
+if (!conBanMon($mon)) {
+    echo json_encode(['thanh_cong' => false, 'loi' => 'Món không còn bán hoặc số lượng không hợp lệ.'], JSON_UNESCAPED_UNICODE);
+    exit;
 }
 
-if (isset($_SESSION['gio_hang'][$id_mon])) {
-    $_SESSION['gio_hang'][$id_mon]['so_luong'] += $so_luong_them;
-} else {
-    $_SESSION['gio_hang'][$id_mon] = [
-        'ten_mon'  => $mon['ten_mon'],
-        'gia'      => $mon['gia'],
-        'so_luong' => $so_luong_them,
-        'hinh_anh' => $mon['hinh_anh']
-    ];
+$cu = $_SESSION['gio_hang'][$id] ?? null;
+$so_luong = (int) ($cu['so_luong'] ?? 0) + $them;
+if ($cu !== null && (int) $cu['gia'] !== (int) $mon['gia']) {
+    ghiThongBaoGio([$mon['ten_mon'] . ' đã được cập nhật theo giá mới ' . number_format($mon['gia']) . 'đ.']);
 }
-
-$tong_so_luong = 0;
-foreach ($_SESSION['gio_hang'] as $m) {
-    $tong_so_luong += $m['so_luong'];
-}
-
-header('Content-Type: application/json');
+$_SESSION['gio_hang'][$id] = dongGioTheoMon($mon, $so_luong);
 echo json_encode([
     'thanh_cong' => true,
-    'so_luong_gio' => $tong_so_luong
+    'so_luong_gio' => array_sum(array_column($_SESSION['gio_hang'], 'so_luong')),
 ]);
-?>

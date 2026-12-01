@@ -6,7 +6,7 @@ $het_hang = isset($mon['con_hang']) && $mon['con_hang'] == 0;
     <div class="card h-100 shadow-sm border-0">
         <div class="position-relative">
             <a href="mon_chi_tiet.php?id=<?php echo $mon['id']; ?>">
-                <img src="assets/img/<?php echo $anh; ?>" class="card-img-top"
+                <img src="assets/img/<?php echo htmlspecialchars($anh, ENT_QUOTES, 'UTF-8'); ?>" class="card-img-top" alt="" loading="lazy" decoding="async"
                      style="aspect-ratio:4/3;object-fit:cover;width:100%;<?php echo $het_hang ? 'filter:grayscale(70%);opacity:0.6;' : ''; ?>">
             </a>
             <?php if ($het_hang): ?>
@@ -15,9 +15,9 @@ $het_hang = isset($mon['con_hang']) && $mon['con_hang'] == 0;
         </div>
         <div class="card-body d-flex flex-column">
             <h6 class="card-title fw-bold">
-                <a href="mon_chi_tiet.php?id=<?php echo $mon['id']; ?>" class="text-decoration-none" style="color:var(--dark);"><?php echo $mon['ten_mon']; ?></a>
+                <a href="mon_chi_tiet.php?id=<?php echo $mon['id']; ?>" class="text-decoration-none" style="color:var(--dark);"><?php echo htmlspecialchars($mon['ten_mon'], ENT_QUOTES, 'UTF-8'); ?></a>
             </h6>
-            <p class="card-text text-muted small flex-grow-1"><?php echo $mon['mo_ta']; ?></p>
+            <p class="card-text text-muted small flex-grow-1"><?php echo htmlspecialchars($mon['mo_ta'] ?? '', ENT_QUOTES, 'UTF-8'); ?></p>
             <?php if (!empty($mon['gia_goc']) && $mon['gia_goc'] > $mon['gia']):
                 $phantram = round((1 - $mon['gia'] / $mon['gia_goc']) * 100);
             ?>

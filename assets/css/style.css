@@ -318,3 +318,18 @@ body { min-height: 100vh; display: flex; flex-direction: column; }
 /* .mt-5 của Bootstrap có !important nên cần selector cụ thể hơn để thắng */
 body > footer,
 body > footer.mt-5 { margin-top: auto !important; }
+
+/* Giữ giỏ hàng trên thanh điều hướng ở màn hình nhỏ. */
+@media (max-width: 991.98px) {
+    .navbar > .container { gap: .35rem; }
+    .navbar .navbar-brand {
+        flex: 1 1 0;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: clamp(.95rem, 4vw, 1.35rem) !important;
+        margin-right: 0;
+    }
+    .navbar .navbar-collapse { flex-basis: 100%; }
+    .gio-hang-noi { display: none; }
+}
